@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if order %}Edit Order{% else %}New Order{% endif %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script>
+        function addRow() {
+            const container = document.getElementById('products-container');
+            const row = document.createElement('div');
+            row.className = 'row mb-2 product-row';
+            row.innerHTML = `
+                <div class="col">
+                    <select name="productid[]" class="form-select" required>
+                        <option value="">Select Product</option>
+                        {% for p in products %}
+                        <option value="{{ p.productid }}">{{ p.productname }} - ₹{{ p.price_per_unit }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col">
+                    <input type="number" name="quantity[]" class="form-control" placeholder="Quantity" required>
+                </div>
+                <div class="col-auto">
+                    <button type="button" class="btn btn-danger" onclick="this.parentElement.parentElement.remove()">Remove</button>
+                </div>
+            `;
+            container.appendChild(row);
+        }
+    </script>
+</head>
+<body>
+
+<div class="container mt-4">
+    <h3 class="text-center mb-4">{% if order %}Edit Order{% else %}New Order{% endif %}</h3>
+
+    <form method="POST" action="{{ request.path }}">
+        {% if order %}
+        <input type="hidden" name="orderid" value="{{ order[0].orderid }}">
+        {% endif %}
+
+        <!-- Customer Info -->
+        <div class="mb-3">
+            <label class="form-label">Customer Name</label>
+            <input type="text" name="customer_name" class="form-control" required value="{% if order %}{{ order[0].customer_name }}{% endif %}">
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Mobile No</label>
+            <input type="text" name="mobileno" class="form-control" required value="{% if order %}{{ order[0].mobileno }}{% endif %}">
+        </div>
+
+        <!-- Products -->
+        <div id="products-container">
+            {% if order %}
+                {% for item in order %}
+                <div class="row mb-2 product-row">
+                    <div class="col">
+                        <select name="productid[]" class="form-select" required>
+                            <option value="">Select Product</option>
+                            {% for p in products %}
+                            <option value="{{ p.productid }}" {% if p.productid == item.productid %}selected{% endif %}>
+                                {{ p.productname }} - ₹{{ p.price_per_unit }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col">
+                        <input type="number" name="quantity[]" class="form-control" placeholder="Quantity" required value="{{ item.quantity }}">
+                    </div>
+                    <div class="col-auto">
+                        <button type="button" class="btn btn-danger" onclick="this.parentElement.parentElement.remove()">Remove</button>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="row mb-2 product-row">
+                    <div class="col">
+                        <select name="productid[]" class="form-select" required>
+                            <option value="">Select Product</option>
+                            {% for p in products %}
+                            <option value="{{ p.productid }}">{{ p.productname }} - ₹{{ p.price_per_unit }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col">
+                        <input type="number" name="quantity[]" class="form-control" placeholder="Quantity" required>
+                    </div>
+                    <div class="col-auto">
+                        <button type="button" class="btn btn-danger" onclick="this.parentElement.parentElement.remove()">Remove</button>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="mb-3">
+            <button type="button" class="btn btn-secondary" onclick="addRow()">Add Product</button>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="btn btn-success">{% if order %}Update Order{% else %}Place Order{% endif %}</button>
+        <a href="/" class="btn btn-secondary">Back</a>
+    </form>
+</div>
+
+</body>
+</html>
